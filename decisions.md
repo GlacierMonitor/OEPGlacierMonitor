@@ -228,9 +228,9 @@ reopen any of them after 21 Dec. They apply to both labellers' squares.
    244, which stay as glacier.*
 
    Applied by script to whole polygons, not by eye. Applied: fid 95 and 121 removed (Kavya); fid 64 and 249
-   removed, fid 53, 57, 63, 82 and 84 unsure (Krisha). Still to apply: fid 122 unsure (10,12/11,12; Kavya, with her
-   self-check upload); fid 50 removed (8,2), fid 65 (10,2), 202 (5,7), 68 (10,3), 70 and 71 (8,5) unsure (Krisha,
-   asked 21 Nov).
+   removed, fid 53, 57, 63, 82 and 84 unsure (Krisha). Also applied: fid 122 unsure
+   (10,12/11,12; Kavya, 21 Nov); fid 50 removed (8,2), fid 65 (10,2), 202 (5,7), 68 (10,3), 70 and 71 (8,5) unsure
+   (Krisha's file, applied by Kavya 20 Dec, together with 12 small areas made unsure by the same checks as Kavya's file).
 5. **Spillway Lake** (7,4) stays unsure.
 6. **What the second TEST score ignores** (decided 2026-11-21 by Kavya, before any TEST scoring run). The headline
    score is always the one as drawn. The masks are built by script with the same definitions on both labellers' test
