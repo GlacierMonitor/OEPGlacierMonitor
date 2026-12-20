@@ -3,7 +3,7 @@
 ## 2026-11-12 / 13 – 2022 label reviewed, approach B composites, first real training runs
 
 ### Labels (2022, 76 squares)
-- **Kavya's 36 squares:** drawn (AI draft + LLM council + hand review), reviewed by Snehi, fixes uploaded on 12 Nov.
+- **Kavya's 36 squares:** drawn (AI draft + AI screening + hand review), reviewed by Snehi, fixes uploaded on 12 Nov.
   Snehi still has to re-check the changed squares and tick Final OK (2 of 36 done so far).
 - **Krisha's 40 squares:** reviewed by Kavya (Siddhi's part, from 12 Nov), with 44 notes in
   `labels/review_2022_krisha.gpkg`. Krisha's fixes were checked note by note: **39 of 40 are Final OK**. 9,7 is reopened
