@@ -253,6 +253,8 @@ reopen any of them after 21 Dec. They apply to both labellers' squares.
   Krisha's squares, so Krisha redraws her own 5 test squares (7,2 8,2 9,2 9,3 10,2) from the start file without
   opening her drawing (asked 21 Nov). Because it is the same person, this measures repeat consistency, not
   two-person agreement, and is reported separately from the 0.967.
+  *Changed 2026-12-20 (Kavya): Snehi redraws these 5 squares blind instead, without opening Krisha's drawing or its review
+  notes. Snehi did not review them, so this is two-person agreement again.*
 
 ### 21. How we describe the labels and the AI help (set by Kavya, 2026-12-20)
 Use the same words in the paper, decks, reports and notes.
@@ -262,12 +264,12 @@ Use the same words in the paper, decks, reports and notes.
   edits were drafted and uncertain areas screened with the assistance of Claude. Kavya checked every outline by hand,
   decided the uncertain cases and approved the final labels.
 - **Krisha's 40 squares (2022)** were first hand-drawn in QGIS, then corrected after review, partly with the assistance of
-  Claude (*Krisha to confirm*). "Hand-drawn" is used only for that first version, not for the 76-square label as a whole.
+  Claude (first version confirmed by Krisha, 2026-12-20). "Hand-drawn" is used only for that first version, not for the 76-square label as a whole.
 - **2016 labels** are described by how they are really made.
 - **Credit and disclosure:** Claude is credited in the commit trailers, and in the paper's methods and acknowledgments.
   PR descriptions and Drive notes don't repeat it.
-- **Agreement:** 0.967 is two-person agreement on Kavya's 8 test squares. Krisha's redraw of her own 5 is repeat
-  consistency and is reported separately (item 20).
+- **Agreement:** 0.967 is two-person agreement on Kavya's 8 test squares, redrawn by Krisha. Snehi redraws Krisha's 5
+  (item 20), so the total is 13 squares once that is done and 8 until then.
 
 
 ## Open – needs a team decision
