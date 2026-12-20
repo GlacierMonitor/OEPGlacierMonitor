@@ -254,6 +254,21 @@ reopen any of them after 21 Dec. They apply to both labellers' squares.
   opening her drawing (asked 21 Nov). Because it is the same person, this measures repeat consistency, not
   two-person agreement, and is reported separately from the 0.967.
 
+### 21. How we describe the labels and the AI help (set by Kavya, 2026-12-20)
+Use the same words in the paper, decks, reports and notes.
+- **Screening** is the name of the multi-agent check that Claude ran on doubtful label areas. Don't use a name that sounds
+  like a group of people. In the paper, Claude is named next to it, and its calls are not counted as independent opinions.
+- **Kavya's 36 squares (2022)** were produced by the researchers with assistance. They start from RGI 7.0 outlines; rule-based
+  edits were drafted and uncertain areas screened with the assistance of Claude. Kavya checked every outline by hand,
+  decided the uncertain cases and approved the final labels.
+- **Krisha's 40 squares (2022)** were first hand-drawn in QGIS, then corrected after review, partly with the assistance of
+  Claude (*Krisha to confirm*). "Hand-drawn" is used only for that first version, not for the 76-square label as a whole.
+- **2016 labels** are described by how they are really made.
+- **Credit and disclosure:** Claude is credited in the commit trailers, and in the paper's methods and acknowledgments.
+  PR descriptions and Drive notes don't repeat it.
+- **Agreement:** 0.967 is two-person agreement on Kavya's 8 test squares. Krisha's redraw of her own 5 is repeat
+  consistency and is reported separately (item 20).
+
 
 ## Open – needs a team decision
 1. **Fresh-snow judgement for each year** (Snehi, scene log). For 2016–2021 it has to come from the
