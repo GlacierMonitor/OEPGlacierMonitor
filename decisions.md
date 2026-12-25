@@ -273,6 +273,15 @@ Use the same words in the paper, decks, reports and notes.
 - **Agreement:** 0.967 is two-person agreement on Kavya's 8 test squares, redrawn by Krisha. That is
   the total. Krisha's 5 test squares have no two-person redraw (item 20, changed 2026-12-25).
 
+### 22. 2016 test label: who draws what (even split agreed by Kavya and Krisha; square list and start set by Kavya, 2026-12-25)
+- **15 squares each, 25 in total.** Both draw these 5, without seeing each other's drawing: 7,2 8,2 9,2 9,3 10,2.
+  Krisha also draws 5,9 5,11 6,8 6,9 6,10 6,12 7,13 7,14 10,12 10,13. Kavya also draws 9,4 10,1 5,10 6,11 7,8 8,7 8,8 8,13
+  9,12 9,13. Krisha has not drawn any of their 10 before. Kavya drew 8 of theirs for 2022.
+- **Start:** the plain RGI outlines, no rule-based draft, for all 25. Nobody opens the 2022 drawings while drawing 2016.
+  On the 5 shared squares, no help from Claude until both files are in.
+- **Shared squares in the label:** Kavya's drawing is used, because Krisha drew those squares in 2022. Krisha's drawing gives
+  the 2016 two-person agreement, reported separately from the 0.967 for 2022. (Proposed before anyone drew; merging this item confirms it.)
+
 
 ## Open – needs a team decision
 1. **Fresh-snow judgement for each year** (scene log; was Snehi's, now Kavya's to settle). For 2016–2021 it has to come from the
