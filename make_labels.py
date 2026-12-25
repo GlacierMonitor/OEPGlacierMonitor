@@ -22,7 +22,7 @@ ids writes glacier_ids.tif (one value per study glacier, 0 elsewhere) + glacier_
   glacier_name) for training/glacier_areas.py, from the same outlines as build (labels_<year>.gpkg outside the squares).
 redraw writes labels_<year>_redraw_<who>.gpkg: the same starting file the first labellers got (labels_<year>.gpkg:
   glaciers + unsure as before the split), with only that person's REDRAW squares.
-255 = outside the squares, 'unsure' polygons, S2 no data, and cloud / cloud shadow from masks/mask_<date>.tif.
+255 = outside the squares, outside the study area (the inventory outlines are clipped there), 'unsure' polygons, S2 no data, and cloud / cloud shadow from masks/mask_<date>.tif.
 Terrain shadow stays labelled (shadowed ice is still glacier).
 """
 import argparse
@@ -35,6 +35,7 @@ import numpy as np
 import pandas as pd
 import rasterio
 from rasterio.features import rasterize
+from rasterio.warp import transform as warp_xy
 from shapely import wkb
 from shapely.geometry import MultiPolygon, box
 
@@ -363,6 +364,15 @@ def rasterize_drawing(drawing, shape, transform):
     return y
 
 
+def in_study_area(shape, transform):
+    """Bool (H, W): pixel centres inside C.BBOX. The image grid reaches a few pixels past it, where no glacier is mapped."""
+    cols, rows = np.meshgrid(np.arange(shape[1]) + 0.5, np.arange(shape[0]) + 0.5)
+    x, y = transform * (cols.ravel(), rows.ravel())
+    lon, lat = (np.asarray(v).reshape(shape) for v in warp_xy(f"EPSG:{SRS}", "EPSG:4326", x, y))
+    w, s, e, n = C.BBOX
+    return (lon >= w) & (lon <= e) & (lat >= s) & (lat <= n)
+
+
 def build(year):
     s2 = s2_file(year)
     date = s2.stem[3:]
@@ -381,7 +391,7 @@ def build(year):
     inside = np.zeros(shape, bool)
     for r, c in tiles[["row", "col"]].itertuples(index=False):
         inside[r:r + TILE, c:c + TILE] = True
-    y[~inside | ~valid] = IGNORE
+    y[~inside | ~valid | ~in_study_area(shape, transform)] = IGNORE
     mask_file = MASK_DIR / f"mask_{date}.tif"
     if mask_file.exists():
         with rasterio.open(mask_file) as m:

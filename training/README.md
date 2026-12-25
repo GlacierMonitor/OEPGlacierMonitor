@@ -133,6 +133,11 @@ and area bias (predicted minus labelled glacier area, as a % of labelled). With 
 - **clean vs debris** recall: labelled glacier pixels with NDSI > 0.4 vs NDSI <= 0.4. This split is made with NDSI,
   so the NDSI baseline gets 1 and 0 by construction; it is for comparing the models.
 
+Labelling conventions are scored both ways (`decisions.md` item 20). `--ignore rule1=ignore_rule1.tif` scores the test
+squares again without the pixels that are 1 in the mask, and can be given several times. `--unsure unsure_2022.tif`
+scores the unsure pixels once as glacier and once as not glacier. The headline score is always the label as drawn; the
+extra scores are under `variants` in `scores.json` and as `...@rule1` columns in the tables. `run_all.py` takes the same options.
+
 `score.py collect runs\matrix --out runs\matrix\results` gathers every `scores.json` into `results_runs.csv` (one
 row per run), `results_summary.csv` (mean, sd and n over seeds for each setting) and `results_glaciers.csv`.
 
