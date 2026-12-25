@@ -282,6 +282,23 @@ Use the same words in the paper, decks, reports and notes.
 - **Shared squares in the label:** Kavya's drawing is used, because Krisha drew those squares in 2022. Krisha's drawing gives
   the 2016 two-person agreement, reported separately from the 0.967 for 2022. (Proposed before anyone drew; merging this item confirms it.)
 
+### 23. Record: reviews and Claude's part in the 2022 labels (Krisha, 2026-12-26)
+The details behind item 21. Krisha's part comes from Claude's session notes, checked by Krisha. The review of Kavya's
+squares is as Kavya described it.
+- **Reviews.** Kavya reviewed Krisha's 40 squares on 12 Nov (16 OK, 24 needing fixes). Snehi reviewed Kavya's 36 on
+  7–8 Nov (14 OK, 20 needing fixes, 2 pending). Snehi was away for the re-check, so Kavya did the final check of her own
+  squares on 19 Nov, followed by the screening (item 21) on 21 Nov.
+- **Krisha's 40 squares, Claude's part.**
+  - Krisha drew the first outlines in QGIS. Where she could not tell snow from cloud, Claude compared the spot across the
+    images of all 10 years, 2016 included, and Krisha made the call.
+  - 6 Nov, before review: with Krisha's OK, Claude drafted edits in batches B2–B4 (sunlit bare rock and lakes cut from
+    outlines, 10-year snow checks, unsure areas), logged in `draft_changes_krisha.gpkg`. Krisha checked them in QGIS.
+    This includes 7,2, 8,2, 9,2, 9,3 and 10,2, in 2022 only.
+  - 12–13 Nov, after Kavya's review: Krisha went through each review note, then Claude applied the fixes (groups A and
+    B, about 33 cuts, new unsure areas, the 9,7 fix) and filled the tracker's Fixed dates.
+- **Krisha's blind redraw of Kavya's 8 squares.** Krisha drew these without Claude, except that at her request Claude
+  merged a polygon she had drawn in 8,13 (0.50 km²) into the Imja outline and deleted a temporary unsure shape.
+- **Code.** Claude helped write `make_labels.py` and `masks.py` (credited in commit trailers, item 21).
 
 ## Open – needs a team decision
 1. **Fresh-snow judgement for each year** (scene log; was Snehi's, now Kavya's to settle). For 2016–2021 it has to come from the
