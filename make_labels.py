@@ -71,11 +71,11 @@ SQUARES = {
 PLACES = {(6, 8): "Gorak Shep", (7, 3): "Gokyo", (7, 4): "Thangnak", (7, 8): "Lobuche", (8, 4): "Na",
           (9, 4): "Machhermo", (9, 8): "Pheriche, Dingboche", (9, 10): "Chukhung", (10, 1): "Lungden",
           (11, 5): "Phortse", (11, 7): "Pangboche"}
-REVIEWER = {"krisha": "siddhi", "kavya": "snehi"}
+REVIEWER = {"krisha": "kavya", "kavya": "krisha"}
 # Blind redraw for the two-person agreement number (decisions.md 19): test squares redrawn from the same starting
 # outlines as the first drawing (labels_<year>.gpkg) by someone who has not seen the first drawing.
-REDRAW = {"siddhi": [(5, 10), (6, 11), (7, 8), (8, 7), (8, 8), (8, 13), (9, 12), (9, 13)],
-          "snehi": [(7, 2), (8, 2), (9, 2), (9, 3), (10, 2)]}
+# Krisha redrew these 8 of Kavya's squares for 2022; that file on Drive is still called labels_2022_redraw_siddhi.gpkg.
+REDRAW = {"krisha": [(5, 10), (6, 11), (7, 8), (8, 7), (8, 8), (8, 13), (9, 12), (9, 13)]}
 # The 20 study glaciers (decisions.md 19) by RGI id, with the names written to glacier_ids.csv / results.csv.
 # The unnamed ones carry working names after the nearest village until the team agrees on names.
 GLACIERS = {
