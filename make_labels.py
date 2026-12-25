@@ -24,6 +24,8 @@ redraw writes labels_<year>_redraw_<who>.gpkg: the same starting file the first 
   glaciers + unsure as before the split), with only that person's REDRAW squares.
 255 = outside the squares, outside the study area (the inventory outlines are clipped there), 'unsure' polygons, S2 no data, and cloud / cloud shadow from masks/mask_<date>.tif.
 Terrain shadow stays labelled (shadowed ice is still glacier).
+2016 (decisions.md 22) has only the 25 test squares, drawn fresh from the RGI outlines: build --year 2016 needs both
+  labels_2016_<labeller>.gpkg files, takes each square from its SQUARES_2016 labeller, and writes tiles_2016.csv.
 """
 import argparse
 import shutil
@@ -76,6 +78,13 @@ REVIEWER = {"krisha": "kavya", "kavya": "krisha"}
 # outlines as the first drawing (labels_<year>.gpkg) by someone who has not seen the first drawing.
 # Krisha redrew these 8 of Kavya's squares for 2022; that file on Drive is still called labels_2022_redraw_siddhi.gpkg.
 REDRAW = {"krisha": [(5, 10), (6, 11), (7, 8), (8, 7), (8, 8), (8, 13), (9, 12), (9, 13)]}
+# 2016 test label (decisions.md 22): who draws which test squares. Both people draw SHARED_2016 blind, for the two-person
+# agreement; the label takes Kavya's drawing there (fixed before anyone drew), because Krisha drew those squares in 2022.
+SHARED_2016 = [(7, 2), (8, 2), (9, 2), (9, 3), (10, 2)]
+SQUARES_2016 = {
+    "krisha": [(5, 9), (5, 11), (6, 8), (6, 9), (6, 10), (6, 12), (7, 13), (7, 14), (10, 12), (10, 13)],
+    "kavya": [(9, 4), (10, 1), (5, 10), (6, 11), (7, 8), (8, 7), (8, 8), (8, 13), (9, 12), (9, 13)],
+}
 # The 20 study glaciers (decisions.md 19) by RGI id, with the names written to glacier_ids.csv / results.csv.
 # The unnamed ones carry working names after the nearest village until the team agrees on names.
 GLACIERS = {
@@ -92,8 +101,11 @@ GLACIERS = {
 }
 
 
-def labeller(r, c, split):
-    """Krisha: the west (Gokyo, Ngozumpa, Bhote Koshi) and all val squares; Kavya: Khumbu, Imja, Lhotse, Ama Dablam."""
+def labeller(r, c, split, year=2022):
+    """Whose drawing the label takes. 2022: Krisha the west (Gokyo, Ngozumpa, Bhote Koshi) and all val squares; Kavya
+    Khumbu, Imja, Lhotse, Ama Dablam. 2016: SQUARES_2016, with the shared squares from Kavya."""
+    if year == 2016:
+        return "krisha" if (r, c) in SQUARES_2016["krisha"] else "kavya"
     return "krisha" if c <= 6 or split == "val" else "kavya"
 
 LABEL_QML = """<!DOCTYPE qgis PUBLIC 'http://mrcc.com/qgis.dtd' 'SYSTEM'>
@@ -220,6 +232,8 @@ def setup(year, from_year):
 
 def split_files(year):
     """One drawing file per labeller (only their squares in the 'squares' layer) and an empty review file each."""
+    if year == 2016:
+        raise SystemExit("the 2016 files are split already (SQUARES_2016), and split would rewrite tiles.csv")
     src = LABEL_DIR / f"labels_{year}.gpkg"
     if not src.exists():
         raise SystemExit(f"{src} not found - run setup first")
@@ -304,6 +318,19 @@ def redraw_files(year):
             con.close()
 
 
+def check_2016_files():
+    """Both 2016 files exist and their 'squares' layers hold exactly the agreed squares (10 own + 5 shared)."""
+    for who, own in SQUARES_2016.items():
+        path = LABEL_DIR / f"labels_2016_{who}.gpkg"
+        if not path.exists():
+            raise SystemExit(f"missing {path.name}")
+        con = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+        have = {(r // TILE, c // TILE) for r, c in con.execute('select "row", "col" from squares')}
+        con.close()
+        if have != set(own + SHARED_2016):
+            raise SystemExit(f"{path.name}: squares layer differs from SQUARES_2016: {sorted(have ^ set(own + SHARED_2016))}")
+
+
 def merge_by_labeller(year, tiles, base, draw):
     """base, with each square replaced by draw(<its labeller's file>) when the per-labeller files exist."""
     files = {who: LABEL_DIR / f"labels_{year}_{who}.gpkg" for who in REVIEWER}
@@ -315,7 +342,7 @@ def merge_by_labeller(year, tiles, base, draw):
     for who, path in files.items():
         yw = draw(path)
         for r, c, s in tiles[["row", "col", "split"]].itertuples(index=False):
-            if labeller(r // TILE, c // TILE, s) == who:
+            if labeller(r // TILE, c // TILE, s, year) == who:
                 base[r:r + TILE, c:c + TILE] = yw[r:r + TILE, c:c + TILE]
     return base
 
@@ -326,6 +353,8 @@ def glacier_ids(year):
     with rasterio.open(s2_file(year)) as s:
         profile = s.profile
     shape, transform = (profile["height"], profile["width"]), profile["transform"]
+    if year == 2016:
+        raise SystemExit("glacier_ids.tif comes from the 2022 outlines (2016 has only the test squares)")
     tiles = pd.read_csv(TILES_CSV)
     value = {gid: i for i, gid in enumerate(GLACIERS, start=1)}
 
@@ -379,8 +408,14 @@ def build(year):
     with rasterio.open(s2) as s:
         profile, valid = s.profile, s.read(2) > 0          # B03 > 0: pixel has data
     shape, transform = valid.shape, profile["transform"]
-    tiles = pd.read_csv(TILES_CSV)
-    check_tiles(tiles, shape)
+    if year == 2016:                                       # test squares only; everything else stays 255
+        check_2016_files()
+        tiles = tiles_frame()
+        tiles = tiles[tiles.split == "test"]
+        tiles.to_csv(LABEL_DIR / "tiles_2016.csv", index=False)
+    else:
+        tiles = pd.read_csv(TILES_CSV)
+        check_tiles(tiles, shape)
 
     draw = lambda path: rasterize_drawing(path, shape, transform)
     if any((LABEL_DIR / f"labels_{year}_{who}.gpkg").exists() for who in REVIEWER):
