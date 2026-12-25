@@ -43,6 +43,7 @@
 
 ### Next
 - Snehi: re-check and Final OK on Kavya's squares; redraw of Krisha's 5 test squares; rules confirmation.
+  *(Superseded 2026-12-25: Siddhi and Snehi have left the team. See `decisions.md` item 20.)*
 - Krisha: 9,7; upload `glacier_ids`; review PR #12 (then #17 can follow).
 - Then: build the final `label_2022.tif` and run the full matrix (A and B, `--all-years`), score the test squares once,
   and run the error budget.

@@ -206,8 +206,9 @@ Open items still need a decision from the team (see bottom).
   *Changed by item 20: Krisha redrew Kavya's 8 squares instead of Siddhi.*
 
 ### 20. Labelling rules from the 2022 review (agreed 2026-11-12, recorded 2026-11-19)
-Agreed by Kavya and Krisha. Snehi is away for exams until 21 Dec, so they are recorded as agreed by 2 of 3; Snehi can
-reopen any of them after 21 Dec. They apply to both labellers' squares.
+Agreed by Kavya and Krisha. Snehi is away for exams until 21 Dec, so they are recorded as agreed by 2 of 3.
+They apply to both labellers' squares.
+*Changed 2026-12-25: Siddhi and Snehi have left the team for good, so these rules are final and no longer wait for Snehi.*
 1. **Steep faces.** Faces of 35° or more that are white in nearly every October and touch a glacier stay outside the
    outline (the inventory convention). The test squares are scored twice: as drawn, and with those pixels ignored.
    In Kavya's test squares they cover 8.0 km² (6.8 % of the test area).
@@ -255,6 +256,7 @@ reopen any of them after 21 Dec. They apply to both labellers' squares.
   two-person agreement, and is reported separately from the 0.967.
   *Changed 2026-12-20 (Kavya): Snehi redraws these 5 squares blind instead, without opening Krisha's drawing or its review
   notes. Snehi did not review them, so this is two-person agreement again.*
+  *Changed 2026-12-25: Snehi left the team before doing this redraw. Two-person agreement rests on Kavya's 8 squares.*
 
 ### 21. How we describe the labels and the AI help (set by Kavya, 2026-12-20)
 Use the same words in the paper, decks, reports and notes.
@@ -268,10 +270,10 @@ Use the same words in the paper, decks, reports and notes.
 - **2016 labels** are described by how they are really made.
 - **Credit and disclosure:** Claude is credited in the commit trailers, and in the paper's methods and acknowledgments.
   PR descriptions and Drive notes don't repeat it.
-- **Agreement:** 0.967 is two-person agreement on Kavya's 8 test squares, redrawn by Krisha. Snehi redraws Krisha's 5
-  (item 20), so the total is 13 squares once that is done and 8 until then.
+- **Agreement:** 0.967 is two-person agreement on Kavya's 8 test squares, redrawn by Krisha. That is
+  the total. Krisha's 5 test squares have no two-person redraw (item 20, changed 2026-12-25).
 
 
 ## Open – needs a team decision
-1. **Fresh-snow judgement for each year** (Snehi, scene log). For 2016–2021 it has to come from the
+1. **Fresh-snow judgement for each year** (scene log; was Snehi's, now Kavya's to settle). For 2016–2021 it has to come from the
    SWIR previews, not from `snow_%_hint`.
