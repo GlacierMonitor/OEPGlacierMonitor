@@ -265,8 +265,10 @@ Use the same words in the paper, decks, reports and notes.
 - **Kavya's 36 squares (2022)** were produced by the researchers with assistance. They start from RGI 7.0 outlines; rule-based
   edits were drafted and uncertain areas screened with the assistance of Claude. Kavya checked every outline by hand,
   decided the uncertain cases and approved the final labels.
-- **Krisha's 40 squares (2022)** were first hand-drawn in QGIS, then corrected after review, partly with the assistance of
-  Claude (first version confirmed by Krisha, 2026-12-20). "Hand-drawn" is used only for that first version, not for the 76-square label as a whole.
+- **Krisha's 40 squares (2022):** Krisha drew the first outlines in QGIS. On 6 Nov, before review, Claude drafted edits in batches
+  B2–B4, and Krisha checked them. After the review, the fixes were applied with the assistance of Claude (details in item 23).
+  "Hand-drawn" is used only for the outlines before the 6 Nov drafts, not for the 76-square label as a whole.
+  *Changed 2026-12-26: this item used to say that Claude only helped after the review.*
 - **2016 labels** are described by how they are really made.
 - **Credit and disclosure:** Claude is credited in the commit trailers, and in the paper's methods and acknowledgments.
   PR descriptions and Drive notes don't repeat it.
@@ -282,6 +284,27 @@ Use the same words in the paper, decks, reports and notes.
 - **Shared squares in the label:** Kavya's drawing is used, because Krisha drew those squares in 2022. Krisha's drawing gives
   the 2016 two-person agreement, reported separately from the 0.967 for 2022. (Proposed before anyone drew; merging this item confirms it.)
 
+### 23. Record: reviews and Claude's part in the 2022 labels (Krisha, 2026-12-26)
+The details behind item 21. Krisha's part comes from Claude's session notes, checked by Krisha. The review of Kavya's
+squares is as Kavya described it. Kavya added the two points marked "added by Kavya" on 26 Dec.
+- **Reviews.** Kavya reviewed Krisha's 40 squares on 12 Nov (16 OK, 24 needing fixes). Snehi reviewed Kavya's 36 on
+  7–8 Nov (14 OK, 20 needing fixes, 2 pending). Snehi was away for the re-check, so Kavya did the final check of her own
+  squares on 19 Nov, followed by the screening (item 21) on 21 Nov.
+- **Claude's part in Kavya's review of Krisha's squares** (added by Kavya). Claude's checks, with rules written before looking, flagged
+  51 places, and a screening proposed what to do with each. Kavya made every decision and overruled the screening twice.
+- **Krisha's 40 squares, Claude's part.**
+  - Krisha drew the first outlines in QGIS. Where she could not tell snow from cloud, Claude compared the spot across the
+    images of all 10 years, 2016 included, and Krisha made the call.
+  - 6 Nov, before review: with Krisha's OK, Claude drafted edits in batches B2–B4 (sunlit bare rock and lakes cut from
+    outlines, 10-year snow checks, unsure areas), logged in `draft_changes_krisha.gpkg`. Krisha checked them in QGIS.
+    This includes 7,2, 8,2, 9,2, 9,3 and 10,2, in 2022 only.
+  - 12–13 Nov, after Kavya's review: Krisha went through each review note, then Claude applied the fixes (about 33 cuts,
+    new unsure areas, the 9,7 fix) and filled the tracker's Fixed dates.
+  - 20 Dec (added by Kavya): on Kavya's decision, a script made 12 small areas and fid 65, 68, 70, 71 and 202 unsure and
+    removed fid 50 (item 20, rule 4). The 12 areas came from the same checks and screening as in Kavya's own file.
+- **Krisha's blind redraw of Kavya's 8 squares.** Krisha drew these without Claude, except that at her request Claude
+  merged a polygon she had drawn in 8,13 (0.50 km²) into the Imja outline and deleted a temporary unsure shape.
+- **Code.** Claude helped write `make_labels.py` and `masks.py` (credited in commit trailers, item 21).
 
 ## Open – needs a team decision
 1. **Fresh-snow judgement for each year** (scene log; was Snehi's, now Kavya's to settle). For 2016–2021 it has to come from the
