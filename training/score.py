@@ -21,6 +21,13 @@ With --glaciers/--lookup (from glacier_ids.py) it also gives:
   - recall on clean ice (labelled glacier with NDSI > 0.4) and on debris-covered ice (NDSI <= 0.4). The split
     is made with NDSI, so the NDSI baseline scores 1 and 0 here by construction; it is for comparing models.
 
+Label conventions scored both ways (decisions.md 20; the headline is always the label as drawn):
+  --ignore NAME=mask.tif   scores test and test_strict again without the pixels that are 1 in the mask, for
+                           example rule1=ignore_rule1.tif. Give it several times: each mask is its own score.
+  --unsure unsure.tif      scores them again with the labeller's unsure pixels counted as glacier
+                           (unsure-glacier) and as not glacier (unsure-not).
+These go under "variants" in scores.json, and `collect` adds them as test_iou@NAME, test_strict_iou@NAME, ...
+
 `collect` writes <out>_runs.csv (one row per run), <out>_summary.csv (mean, sd and n over seeds for each
 setting) and <out>_glaciers.csv (per-glacier IoU, one row per run and glacier).
 """
@@ -75,6 +82,35 @@ def glacier_zones(path, profile, buffer):
     return ids, zones
 
 
+def read_flag(path, profile):
+    """Bool (H, W): pixels that are 1 in a mask on the image grid."""
+    with rasterio.open(path) as src:
+        m = src.read(1)
+        same = src.crs == profile["crs"] and src.transform.almost_equals(profile["transform"])
+    if m.shape != (profile["height"], profile["width"]) or not same:
+        raise SystemExit(f"{path} is not on the same grid as the image")
+    if not np.isin(m, (0, 1)).all():
+        raise SystemExit(f"{path} must hold only 0 and 1")
+    return m == 1
+
+
+def label_variants(args, y, valid, profile):
+    """{name: label} for the scores that test a labelling convention; y itself is not changed."""
+    out = {}
+    for item in args.ignore:
+        name, _, path = item.partition("=")
+        if not path or name in out:
+            raise SystemExit(f"--ignore needs a different NAME=mask.tif each time, got {item!r}")
+        out[name] = np.where(read_flag(path, profile), IGNORE, y).astype("uint8")
+    if args.unsure:
+        u = read_flag(args.unsure, profile) & valid
+        if (y[u] != IGNORE).any():
+            raise SystemExit(f"{args.unsure} marks pixels that the label does not ignore")
+        for name, v in (("unsure-glacier", 1), ("unsure-not", 0)):
+            out[name] = np.where(u, v, y).astype("uint8")
+    return out
+
+
 def run(args):
     if (args.pred is None) == (args.ndsi is None):
         raise SystemExit("give either --pred (a *_mask.tif) or --ndsi (threshold for the baseline)")
@@ -100,6 +136,7 @@ def run(args):
     for s in SPLITS:
         if regions[s].any():
             out[s] = metrics(pred, y, regions[s])
+    test_regions = {"test": regions["test"]}
 
     if args.glaciers:
         names = pd.read_csv(args.lookup, keep_default_na=False).set_index("value")
@@ -117,6 +154,7 @@ def run(args):
         strict = regions["test"] & ~np.isin(zones, [e["value"] for e in excluded])
         out["excluded_from_test_strict"] = excluded
         out["test_strict"] = metrics(pred, y, strict)
+        test_regions["test_strict"] = strict
         clean = ndsi > 0.4
         for kind, part in (("clean", clean), ("debris", ~clean)):
             # recall only: map pixels outside the labelled glacier cannot be called clean or debris ice
@@ -132,6 +170,12 @@ def run(args):
                             "shared": int(v) in {e["value"] for e in excluded}, **m})
         out["per_glacier"] = per
 
+    if regions["test"].any():
+        variants = {n: {s: metrics(pred, yv, reg) for s, reg in test_regions.items()}
+                    for n, yv in label_variants(args, y, valid, profile).items()}
+        if variants:
+            out["variants"] = variants
+
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(out, indent=2))
     for s in ("val", "test", "test_strict"):
@@ -140,6 +184,8 @@ def run(args):
             extra = (f", clean ice recall {m['clean_recall']}, debris recall {m['debris_recall']}"
                      if "clean_recall" in m else "")
             print(f"{s:12s} IoU {m['iou']}  F1 {m['f1']}  area bias {m['area_bias_pct']}%{extra}")
+    for n, v in out.get("variants", {}).items():
+        print(f"  {n:15s} " + "  ".join(f"{s} IoU {m['iou']}" for s, m in v.items()))
     if args.glaciers:
         left = ", ".join(e["name"] for e in out["excluded_from_test_strict"]) or "none"
         print(f"left out of test_strict (also in train/val squares): {left}")
@@ -156,6 +202,10 @@ def collect(args):
         for split in ("val", "test", "test_strict"):
             for k, v in s.get(split, {}).items():
                 row[f"{split}_{k}"] = v
+        for n, v in s.get("variants", {}).items():
+            for split, m in v.items():
+                for k in ("iou", "f1", "area_bias_pct", "scored_px"):
+                    row[f"{split}_{k}@{n}"] = m[k]
         row["excluded"] = "; ".join(e["name"] for e in s.get("excluded_from_test_strict", []))
         rows.append(row)
         glaciers += [{**s["config"], "run": row["run"], **g} for g in s.get("per_glacier", [])]
@@ -165,6 +215,7 @@ def collect(args):
     keys = [c for c in runs.columns if c in rows[0] and c not in ("run", "seed", "excluded")
             and not any(c.startswith(p) for p in ("val_", "test_"))]
     metric_cols = [c for c in HEADLINE if c in runs]
+    metric_cols += [c for c in runs if "@" in c and "_scored_px@" not in c]
     summary = runs.groupby(keys, dropna=False)[metric_cols].agg(["mean", "std", "count"])
     summary.columns = [f"{m}_{a}".replace("_count", "_n") for m, a in summary.columns]
     summary = summary.round(4).reset_index()
@@ -175,7 +226,7 @@ def collect(args):
     summary.to_csv(f"{base}_summary.csv", index=False)
     if glaciers:
         pd.DataFrame(glaciers).to_csv(f"{base}_glaciers.csv", index=False)
-    show = summary[keys + [c for c in summary.columns if c.endswith("_mean") or c == "test_iou_n"]]
+    show = summary[keys + [c for c in summary.columns if (c.endswith("_mean") and "@" not in c) or c == "test_iou_n"]]
     with pd.option_context("display.width", 200, "display.max_columns", 20):
         print(show.to_string(index=False))
     print(f"-> {base}_runs.csv, {base}_summary.csv" + (f", {base}_glaciers.csv" if glaciers else ""))
@@ -194,6 +245,9 @@ def main():
     r.add_argument("--label", required=True); r.add_argument("--tiles", required=True)
     r.add_argument("--glaciers", help="glacier_ids.tif (glacier_ids.py)")
     r.add_argument("--lookup", help="glacier_ids.csv")
+    r.add_argument("--ignore", action="append", default=[], metavar="NAME=MASK",
+                   help="also score the test squares without the pixels that are 1 in this mask (repeatable)")
+    r.add_argument("--unsure", help="also score the labeller's unsure pixels (1 here) as glacier and as not glacier")
     r.add_argument("--buffer", type=int, default=30, help="pixels around an outline that still belong to it")
     r.add_argument("--min-shared", type=int, default=2000,
                    help="outline pixels in train/val squares for a glacier to count as seen")

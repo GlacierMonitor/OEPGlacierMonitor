@@ -82,6 +82,9 @@ def main():
     p.add_argument("--label", required=True); p.add_argument("--tiles", required=True)
     p.add_argument("--glaciers", help="glacier_ids.tif, for test_strict and per-glacier scores")
     p.add_argument("--lookup", help="glacier_ids.csv")
+    p.add_argument("--ignore", action="append", default=[], metavar="NAME=MASK",
+                   help="extra test score without these pixels, passed to score.py (repeatable)")
+    p.add_argument("--unsure", help="extra test scores for the unsure pixels, passed to score.py")
     p.add_argument("--ref", help="the labelled S2 file (default: picked from the label's year)")
     p.add_argument("--out", required=True)
     p.add_argument("--methods", nargs="+", default=["unet", "rf", "ndsi"], choices=["unet", "rf", "ndsi"])
@@ -124,6 +127,17 @@ def main():
         raise SystemExit(f"--cloud ocm needs {mask_dir}")
     label, tiles = Path(args.label).resolve(), Path(args.tiles).resolve()
     glaciers = [Path(args.glaciers).resolve(), Path(args.lookup).resolve()] if args.glaciers else []
+
+    conv = []
+    for item in args.ignore:
+        n, _, f = item.partition("=")
+        if not f or not Path(f).exists():
+            raise SystemExit(f"--ignore needs NAME=mask.tif with an existing file, got {item!r}")
+        conv += ["--ignore", f"{n}={Path(f).resolve()}"]
+    if args.unsure:
+        if not Path(args.unsure).exists():
+            raise SystemExit(f"missing {args.unsure}")
+        conv += ["--unsure", Path(args.unsure).resolve()]
 
     runs = plan(args)
     out = Path(args.out).resolve(); out.mkdir(parents=True, exist_ok=True)
@@ -190,7 +204,7 @@ def main():
         g = ["--glaciers", glaciers[0], "--lookup", glaciers[1]] if glaciers else []
         tags = [f"{k}={'na' if v is None else v}" for k, v in r.items()]
         sh([py, "score.py", "run", *what, "--s2", ref, "--dem", dem, "--label", label, "--tiles", run_tiles,
-            *score_cloud, *g, "--tag", *tags, "--out", d / "scores.json"], log)
+            *score_cloud, *g, *conv, "--tag", *tags, "--out", d / "scores.json"], log)
         print(f"[{i}/{len(runs)}] {d.name}: {time.time() - t0:.0f}s")
 
     sh([py, "score.py", "collect", out, "--out", out / "results"], out / "collect.log")
